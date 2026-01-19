@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sorting Hat Overlay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Cinzel Decorative', cursive; }
+        #overlay {
+            display: none; /* Hidden by default */
+            width: 100vw; height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; color: white;
+            text-shadow: 4px 4px 8px black;
+        }
+        .house-card {
+            padding: 50px; border-radius: 20px;
+            border: 5px solid gold; transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .show { transform: scale(1) !important; }
+        .Gryffindor { background: rgba(116, 0, 1, 0.9); }
+        .Slytherin { background: rgba(26, 71, 42, 0.9); }
+        .Ravenclaw { background: rgba(34, 47, 91, 0.9); }
+        .Hufflepuff { background: rgba(238, 186, 48, 0.9); color: black; }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <div id="card" class="house-card">
+        <h1 id="user-name"></h1>
+        <h2 id="house-name"></h2>
+    </div>
+</div>
+
+<script>
+    const houses = ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'];
+    const socket = new WebSocket('ws://localhost:21213'); // TikFinity's Default Port
+
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        
+        // Trigger on "Follow" event
+        if (data.event === 'follow') {
+            const username = data.nickname || data.uniqueId;
+            sortUser(username);
+        }
+    };
+
+    function sortUser(username) {
+        const house = houses[Math.floor(Math.random() * houses.length)];
+        const overlay = document.getElementById('overlay');
+        const card = document.getElementById('card');
+        
+        document.getElementById('user-name').innerText = username;
+        document.getElementById('house-name').innerText = `YOU ARE A ${house.toUpperCase()}!`;
+        
+        // UI Logic
+        overlay.style.display = 'flex';
+        card.className = `house-card ${house} show`;
+
+        // Hide after 7 seconds
+        setTimeout(() => {
+            card.classList.remove('show');
+            setTimeout(() => { overlay.style.display = 'none'; }, 500);
+        }, 7000);
+    }
+</script>
+</body>
+</html>
